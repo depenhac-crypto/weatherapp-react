@@ -66,7 +66,7 @@ function App() {
         <span className="footer-links">
           Open source on{" "}
           <a
-            href="https://github.com/depenhac-crypto/weather-project"
+            href="https://github.com/depenhac-crypto/weatherapp-react"
             target="_blank"
             rel="noreferrer"
           >
@@ -74,7 +74,7 @@ function App() {
           </a>
           <span className="footer-separator">·</span> Hosted on{" "}
           <a
-            href="https://weather-app-cdp.netlify.app/"
+            href="https://cw-weatherapp-react.netlify.app/"
             target="_blank"
             rel="noreferrer"
           >
