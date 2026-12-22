@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import WeatherIcon from "./Weathericon.jsx";
+import WeatherTemp from "./WeatherTemp.jsx";
 
 function formatTime(timestamp) {
   return new Intl.DateTimeFormat(undefined, {
@@ -15,11 +17,8 @@ function formatDay(timestamp) {
   }).format(new Date(timestamp * 1000));
 }
 
-function secureIconUrl(url) {
-  return url.replace(/^http:/, "https:");
-}
-
 export default function Weather({ city = "New York" }) {
+  const [unit, setUnit] = useState("celsius");
   const [weather, setWeather] = useState({
     city: null,
     current: null,
@@ -76,11 +75,11 @@ export default function Weather({ city = "New York" }) {
               <span className="live-dot" />
               CURRENT WEATHER
             </p>
-            <h1 className="weather-app-city">
-              {current?.city || city}
-            </h1>
+            <h1 className="weather-app-city">{current?.city || city}</h1>
             {loading ? (
-              <p className="weather-app-details">Checking current conditions…</p>
+              <p className="weather-app-details">
+                Checking current conditions…
+              </p>
             ) : weather.error ? (
               <p className="weather-app-details" role="alert">
                 {weather.error}
@@ -93,16 +92,20 @@ export default function Weather({ city = "New York" }) {
           </div>
           <div className="weather-app-temperature-container">
             {current && (
-              <img
-                src={secureIconUrl(current.condition.icon_url)}
+              <WeatherIcon
+                condition={current.condition}
                 className="weather-app-icon"
-                alt={current.condition.description}
+                color="#a4f0d7"
+                size={78}
               />
             )}
-            <div className="weather-app-temperature">
-              {current ? Math.round(current.temperature.current) : "—"}
-            </div>
-            <div className="weather-app-unit">°C</div>
+            <WeatherTemp
+              celsius={current?.temperature.current}
+              unit={unit}
+              onUnitChange={setUnit}
+              valueClassName="weather-app-temperature"
+              unitClassName="weather-app-unit"
+            />
           </div>
         </div>
         <div className="weather-highlights">
@@ -118,9 +121,7 @@ export default function Weather({ city = "New York" }) {
             <span className="highlight-label">WIND</span>
             <span className="highlight-value">
               <strong>
-                {current
-                  ? `${Math.round(current.wind.speed * 3.6)} km/h`
-                  : "—"}
+                {current ? `${Math.round(current.wind.speed * 3.6)} km/h` : "—"}
               </strong>
             </span>
           </div>
@@ -148,17 +149,26 @@ export default function Weather({ city = "New York" }) {
                 <div className="weather-forecast-date">
                   {formatDay(day.time)}
                 </div>
-                <img
-                  src={secureIconUrl(day.condition.icon_url)}
+                <WeatherIcon
+                  condition={day.condition}
                   className="weather-forecast-icon"
-                  alt={day.condition.description}
+                  color="#138b78"
+                  size={54}
                 />
                 <div className="weather-forecast-temperatures">
                   <div className="weather-forecast-temperature">
-                    <strong>{Math.round(day.temperature.maximum)}°</strong>
+                    <strong>
+                      <WeatherTemp
+                        celsius={day.temperature.maximum}
+                        unit={unit}
+                      />
+                    </strong>
                   </div>
                   <div className="weather-forecast-temperature">
-                    {Math.round(day.temperature.minimum)}°
+                    <WeatherTemp
+                      celsius={day.temperature.minimum}
+                      unit={unit}
+                    />
                   </div>
                 </div>
               </div>

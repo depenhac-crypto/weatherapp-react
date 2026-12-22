@@ -45,6 +45,7 @@ function App() {
             onChange={(event) => setSearchValue(event.target.value)}
             className="search-form-input"
             aria-label="Search for a city"
+            autoFocus="on"
           />
           <button type="submit" className="search-form-button">
             Search

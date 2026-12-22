@@ -199,8 +199,16 @@ main {
 }
 
 .weather-app-icon {
+  display: block;
   width: 78px;
   height: 78px;
+}
+
+.weather-app-icon canvas,
+.weather-forecast-icon canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .weather-app-temperature {
@@ -213,10 +221,27 @@ main {
 }
 
 .weather-app-unit {
+  display: flex;
   align-self: flex-start;
+  gap: 4px;
   margin: 8px 0 0 4px;
   color: #c1d2da;
   font-size: 20px;
+}
+
+.weather-app-unit button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  opacity: 0.65;
+}
+
+.weather-app-unit button[aria-pressed="true"] {
+  font-weight: 700;
+  opacity: 1;
 }
 
 .weather-highlights {
