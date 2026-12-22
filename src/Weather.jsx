@@ -1,28 +1,26 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import tzLookup from "tz-lookup";
 import WeatherIcon from "./Weathericon.jsx";
 import WeatherTemp from "./WeatherTemp.jsx";
+import WeatherForecast from "./WeatherForecast.jsx";
 
-function formatTime(timestamp) {
+function formatTime(timestamp, timeZone) {
   return new Intl.DateTimeFormat(undefined, {
     weekday: "long",
     hour: "numeric",
     minute: "2-digit",
+    timeZone,
   }).format(new Date(timestamp * 1000));
 }
 
-function formatDay(timestamp) {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-  }).format(new Date(timestamp * 1000));
-}
-
-export default function Weather({ city = "New York" }) {
+export default function Weather({ city }) {
   const [unit, setUnit] = useState("celsius");
   const [weather, setWeather] = useState({
     city: null,
     current: null,
-    forecast: [],
+    coordinates: null,
+    timeZone: null,
     error: "",
   });
 
@@ -31,36 +29,44 @@ export default function Weather({ city = "New York" }) {
     const apiKey = "3eabc2tbo0b9bd341497eabfb905d628";
     const query = encodeURIComponent(city);
     const currentUrl = `https://api.shecodes.io/weather/v1/current?query=${query}&key=${apiKey}&units=metric`;
-    const forecastUrl = `https://api.shecodes.io/weather/v1/forecast?query=${query}&key=${apiKey}&units=metric`;
 
-    Promise.all([
-      axios.get(currentUrl, { signal: controller.signal }),
-      axios.get(forecastUrl, { signal: controller.signal }),
-    ])
-      .then(([currentResponse, forecastResponse]) => {
+    async function loadWeather() {
+      try {
+        const currentResponse = await axios.get(currentUrl, {
+          signal: controller.signal,
+        });
         const current = currentResponse.data;
+        const currentCoordinates = current.coordinates;
+        const latitude = currentCoordinates.latitude ?? currentCoordinates.lat;
+        const longitude =
+          currentCoordinates.longitude ?? currentCoordinates.lon;
+
         setWeather({
           city,
           current,
-          forecast: forecastResponse.data.daily.slice(0, 5),
+          coordinates: { lat: latitude, lon: longitude },
+          timeZone: tzLookup(latitude, longitude),
           error: "",
         });
-      })
-      .catch((requestError) => {
+      } catch (requestError) {
         if (axios.isCancel(requestError)) return;
         setWeather({
           city,
           current: null,
-          forecast: [],
+          coordinates: null,
+          timeZone: null,
           error: `Unable to load weather for ${city}.`,
         });
-      });
+      }
+    }
+
+    loadWeather();
 
     return () => controller.abort();
   }, [city]);
 
   const loading = weather.city !== city;
-  const current = weather.current;
+  const current = loading ? null : weather.current;
 
   return (
     <main>
@@ -86,7 +92,8 @@ export default function Weather({ city = "New York" }) {
               </p>
             ) : (
               <p className="weather-app-details">
-                {formatTime(current.time)}, {current.condition.description}
+                {formatTime(current.time, weather.timeZone)},{" "}
+                {current.condition.description}
               </p>
             )}
           </div>
@@ -129,52 +136,12 @@ export default function Weather({ city = "New York" }) {
       </section>
 
       <section className="forecast-section" aria-labelledby="forecast-heading">
-        <div className="forecast-heading">
-          <div>
-            <p className="eyebrow">PLAN AHEAD</p>
-            <h2 id="forecast-heading">The week ahead</h2>
-          </div>
-          <span className="forecast-note">5-day forecast</span>
-        </div>
-        {loading ? (
-          <p className="forecast-status">Loading forecast…</p>
-        ) : weather.error ? (
-          <p className="forecast-status" role="alert">
-            Forecast unavailable.
-          </p>
-        ) : (
-          <div className="weather-forecast">
-            {weather.forecast.map((day) => (
-              <div className="weather-forecast-day" key={day.time}>
-                <div className="weather-forecast-date">
-                  {formatDay(day.time)}
-                </div>
-                <WeatherIcon
-                  condition={day.condition}
-                  className="weather-forecast-icon"
-                  color="#138b78"
-                  size={54}
-                />
-                <div className="weather-forecast-temperatures">
-                  <div className="weather-forecast-temperature">
-                    <strong>
-                      <WeatherTemp
-                        celsius={day.temperature.maximum}
-                        unit={unit}
-                      />
-                    </strong>
-                  </div>
-                  <div className="weather-forecast-temperature">
-                    <WeatherTemp
-                      celsius={day.temperature.minimum}
-                      unit={unit}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <WeatherForecast
+          coordinates={loading ? null : weather.coordinates}
+          loading={loading || Boolean(weather.error)}
+          unit={unit}
+          timeZone={weather.timeZone}
+        />
       </section>
     </main>
   );

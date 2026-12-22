@@ -258,7 +258,7 @@ main {
   gap: 5px;
 }
 
-.highlight-label {
+.plan-heading {
   color: #9eb4c0;
   font-size: 9px;
   font-weight: 700;
@@ -353,7 +353,7 @@ main {
   font-size: 12px;
 }
 
-.weather-forecast-temperature strong {
+.weather-forecast-temperatures strong {
   color: var(--ink);
   font-weight: 700;
 }
